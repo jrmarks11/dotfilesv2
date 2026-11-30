@@ -41,7 +41,15 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "fable",
+  "skillOverrides": {
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:skill-creator": "off"
+  },
   "hooks": {
     "PermissionRequest": [
       {

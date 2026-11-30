@@ -49,10 +49,10 @@ Invoke the `bf-review` skill against the target and diff already resolved in ste
 It returns its own report with severities and stated triggers. Convert each finding into this schema privately, which is what makes step 4 a merge:
 
 ```
-{file, line, tier: blocker|question, likelihood: routine|occasional|rare, introduced_by_pr: true|false, trigger, one_line_question}
+{file, line, tier: blocker|question, likelihood: routine|occasional|rare, introduced_by_pr: true|false, trigger, comment}
 ```
 
-`critical` becomes `blocker`, `warning` becomes `question`, nits are dropped. `likelihood` is yours to assign: `routine` means normal traffic or data hits it, `occasional` means deploys, retries, or config changes hit it, `rare` means it needs a manual operator action or an outside failure. `one_line_question` is yours to write, a single friendly sentence ending in "?" phrased as a question about behavior rather than a claim. Do not show the list yet.
+`critical` becomes `blocker`, `warning` becomes `question`, nits are dropped. `likelihood` is yours to assign: `routine` means normal traffic or data hits it, `occasional` means deploys, retries, or config changes hit it, `rare` means it needs a manual operator action or an outside failure. `comment` is yours to write, following the step 6 rules for comment lines. Do not show the list yet.
 
 ## Step 4: merge and refute
 
@@ -81,11 +81,11 @@ https://github.com/bitfreighter/bitfreighter/pull/<n>
 Coverage: bf-review inline pass (<session model>) + blind reader (<reader model>, <finished | failed: reason>)
 
 Blockers
-  <file:line>  <one-line question exactly as it would be posted>
+  <file:line>  <comment exactly as it would be posted>
                why (<likelihood>): <one sentence, for you only>
 
 Questions
-  <file:line>  <one-line question>
+  <file:line>  <comment>
                why (<likelihood>): <one sentence>
 
 Dropped as rare
@@ -94,7 +94,7 @@ Dropped as rare
 
 Omit the `Dropped as rare` section when nothing was dropped for rarity.
 
-Rules for the question lines: one short friendly sentence ending in "?", about behavior, never a declarative claim. No suggested fix unless it is a blocker. No code recap. No em dashes anywhere. No Claude attribution on the question lines themselves; the attribution trailer goes on the review body (step 7). A finding with no diff line to anchor to becomes one sentence in the review body instead. Nothing survives: print `<target>: nothing to post.` and still draft the approval.
+Rules for the comment lines: one or two short plain sentences, lowercase and informal, that say what happens and when. Write it as a question only when a short question reads naturally; never bend a cause-and-effect finding into a question. No suggested fix unless it is a blocker. No code recap. No em dashes anywhere. No Claude attribution on the comment lines themselves; the attribution trailer goes on the review body (step 7). A finding with no diff line to anchor to becomes one sentence in the review body instead. Nothing survives: print `<target>: nothing to post.` and still draft the approval.
 
 Re-review mode adds a section above Blockers:
 
@@ -124,7 +124,7 @@ Payload, printed verbatim (the `why` lines are never included):
   "event": "<APPROVE|COMMENT>",
   "body": "<body>\n\nAssisted-by: <models>",
   "comments": [
-    {"path": "<file>", "line": <line>, "side": "RIGHT", "body": "<one-line question>"}
+    {"path": "<file>", "line": <line>, "side": "RIGHT", "body": "<comment>"}
   ]
 }
 ```
