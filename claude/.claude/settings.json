@@ -115,5 +115,10 @@
       "**Org-specific CLIs**: mix, bf-console, bf-shell, dexter, process-compose, terraform (used routinely in this project and in shell history)",
       "**Routine under bitfreighter/ prefix**: mix ecto.migrate, mix test, docker compose exec/run commands, terraform plan (never terraform apply) — all scoped to this repo"
     ]
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
   }
 }
