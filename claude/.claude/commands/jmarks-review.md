@@ -24,6 +24,8 @@ gh pr diff <n> > <scratchpad>/pr-<n>.diff
 
 Before anything else, record the current branch and the local branches: `git branch --show-current` and `git branch --format='%(refname:short)'`. Keep the list in context; do not write it to a file.
 
+**Risk review** if the PR has an `exponential-prod` comment headed `PR risk: High`: read its Why and Review focus bullets and keep each point in context for steps 3 and 6.
+
 Branch targets: `git fetch origin <branch>` then `git diff origin/master...origin/<branch>`. Record changed-line count (additions + deletions) for the cap.
 
 Decide the mode:
@@ -53,6 +55,8 @@ It returns its own report with severities and stated triggers. Convert each find
 ```
 
 `critical` becomes `blocker`, `warning` becomes `question`, nits are dropped. `likelihood` is yours to assign: `routine` means normal traffic or data hits it, `occasional` means deploys, retries, or config changes hit it, `rare` means it needs a manual operator action or an outside failure. `comment` is yours to write, following the step 6 rules for comment lines. Do not show the list yet.
+
+Risk review: also check every risk comment point against the code, with a callsite, transaction, test or config as evidence, and decide for each whether it holds. A point that holds and has a trigger becomes a finding in the list above and follows the same rules from here on.
 
 ## Step 4: merge and refute
 
@@ -94,6 +98,13 @@ Dropped as rare
 
 Omit the `Dropped as rare` section when nothing was dropped for rarity.
 
+Risk review adds a section below the others, one line per risk comment point:
+
+```
+Risk check
+  <point in a few words>  ->  <holds: see <file:line> finding | ok: <one line of evidence>>
+```
+
 Rules for the comment lines: one or two short plain sentences, lowercase and informal, that say what happens and when. Write it as a question only when a short question reads naturally; never bend a cause-and-effect finding into a question. No suggested fix unless it is a blocker. No code recap. No em dashes anywhere. No Claude attribution on the comment lines themselves; the attribution trailer goes on the review body (step 7). A finding with no diff line to anchor to becomes one sentence in the review body instead. Nothing survives: print `<target>: nothing to post.` and still draft the approval.
 
 Re-review mode adds a section above Blockers:
@@ -113,6 +124,7 @@ Event and body:
 - Nothing: `APPROVE`, body `lgtm`
 - `--full`: `COMMENT`, body `Ran a review pass on this and added the findings inline.`
 - Re-review with everything addressed and no blockers: `APPROVE`, body `lgtm`
+- Risk review: add a line after the body above: `Checked over the points in the high risk comment.`
 
 Attribution trailer: every review body ends with a blank line and then `Assisted-by: <models>`. `<models>` is the display name of the model running this session, taken from your system prompt, followed by a comma and the blind reader's model, taken from the `model:` line at the end of its output (for example `Assisted-by: Claude Fable 5.2, Claude Opus 5.5`). If both are the same model, name it once. If the blind reader failed or gave no `model:` line, name only the session model. Never write just `Claude`, and never guess a model name. The trailer goes on the review body once, not on each inline comment. A text reply to an existing thread ends with the same trailer. A 👍 reaction carries none.
 
@@ -129,7 +141,9 @@ Payload, printed verbatim (the `why` lines are never included):
 }
 ```
 
-One word from John switches the event ("approve" / "comment"); edits to any line are applied and the payload reprinted. On "go": write the JSON to the scratchpad, submit with `gh api repos/bitfreighter/bitfreighter/pulls/<n>/reviews --input <file>`, re-read `/pulls/<n>/comments` to confirm the inline comments landed, and report the review URL. No comments and an approval: `gh pr review <n> --approve --body $'lgtm\n\nAssisted-by: <models>'`. Re-review replies to an existing thread: `gh api repos/bitfreighter/bitfreighter/pulls/<n>/comments/<id>/replies -f body=...`. Agreed existing findings are listed under the payload as `👍 <comment id>` and posted on "go" with `gh api repos/bitfreighter/bitfreighter/pulls/comments/<id>/reactions -f content=+1`.
+One word from John switches the event ("approve" / "comment"); edits to any line are applied and the payload reprinted. On "go": write the JSON to the scratchpad, submit with `gh api repos/bitfreighter/bitfreighter/pulls/<n>/reviews --input <file>`, re-read `/pulls/<n>/comments` to confirm the inline comments landed, and report the review URL. No comments and an approval: `gh pr review <n> --approve --body $'<body>\n\nAssisted-by: <models>'`. Re-review replies to an existing thread: `gh api repos/bitfreighter/bitfreighter/pulls/<n>/comments/<id>/replies -f body=...`. Agreed existing findings are listed under the payload as `👍 <comment id>` and posted on "go" with `gh api repos/bitfreighter/bitfreighter/pulls/comments/<id>/reactions -f content=+1`.
+
+On "done": John reviewed the PR on GitHub himself. Post nothing, move its Linear card(s) to In Review, run step 8, and start the next target if there is one.
 
 Never submit without the explicit go.
 
