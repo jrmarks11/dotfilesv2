@@ -13,5 +13,5 @@ map({ 'n', 'x' }, ',p', 'Orequire IEx; IEx.pry()<Esc>', { desc = 'Insert IEx.pry
 map({ 'n', 'x' }, ',t', '<cmd>TestNearest --trace<cr>', { desc = 'Test Nearest --trace' })
 map({ 'n', 'x' }, ',y', ':g/^\\W*require IEx.*IEx.pry()$/d<CR>', { desc = 'Remove IEx.pry()' })
 
-opt.colorcolumn = { 121, 122 }
+opt.colorcolumn = '121,122'
 opt.textwidth = 120
